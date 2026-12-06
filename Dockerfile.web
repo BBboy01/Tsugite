@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM oven/bun:canary@sha256:d76f5f5ba68697dcb3bfaa4ca2601c17bb00e43273085db1604e0a4e277e12a4 AS build
+FROM --platform=$BUILDPLATFORM oven/bun:canary@sha256:80381d5d823038a96d2e510664dc8dd27d455c8d45092a5f7abe803d0bd11771 AS build
 
 WORKDIR /app
 COPY package.json bun.lock .bun-version ./
