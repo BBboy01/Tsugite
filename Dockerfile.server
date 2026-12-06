@@ -1,4 +1,4 @@
-FROM oven/bun:canary-alpine@sha256:de06817cbc8af2d42238f21852963e5af662f757661c98c4b59981902b05e708
+FROM oven/bun:canary-alpine@sha256:56e83f897e07b2bc80e4a31ea723f9d8eb9a46d5d83e73d9a08cef5cfe22f1f5
 
 WORKDIR /app
 COPY package.json bun.lock .bun-version ./
