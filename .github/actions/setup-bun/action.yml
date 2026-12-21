@@ -1,5 +1,5 @@
 name: Set up pinned Bun
-description: Install the exact npm build recorded in .bun-version, including canary builds.
+description: Install the exact Bun version recorded in .bun-version from npm.
 runs:
   using: composite
   steps:

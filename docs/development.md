@@ -40,7 +40,7 @@ bun --revision
 bun install --frozen-lockfile
 ```
 
-The pinned npm package resolves to `bun --revision` output `1.4.6-canary.1+ca7729d01`. A canary is required because native lint is not enabled in stable Bun 1.4.5. CI, releases, and browser tests use the same npm build through the shared [setup action](../.github/actions/setup-bun/action.yml); the upstream setup action cannot resolve these npm-only canary versions. The Dockerfiles pin matching canary images by digest. Update the npm version and both image digests together, and verify their `bun --revision` output when upgrading.
+CI, releases, and browser tests install the same version through the shared [setup action](../.github/actions/setup-bun/action.yml). When upgrading Bun, update `.bun-version` and both Docker image tags and digests together. Verify that `bun --revision` matches across npm and both images.
 
 Start the server and web app together from the repository root:
 

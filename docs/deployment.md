@@ -131,10 +131,9 @@ Debian Bookworm; Alpine/musl, ARM and macOS executables are not supported. The
 existing source and container deployment methods remain available, including
 the source-based Alpine server image.
 
-For reference, the Linux AMD64 executable built with the current pinned Bun
-revision `ca7729d01` and Loro 1.18.0 is 162,691,816 bytes (about 155 MiB), before
-archive compression. It includes the Bun runtime and Loro resources; `drizzle/`
-is external. This is an executable measurement, not a container-size comparison.
+The Linux AMD64 executable built with Bun 1.5.0 and Loro 1.21.2 measured
+164,805,136 bytes (about 157 MiB) before compression. It includes the Bun
+runtime and Loro resources. Keep the external `drizzle/` directory alongside it.
 
 To build from a checkout, use Linux AMD64 and install the exact Bun npm build
 from `.bun-version`, then run:
@@ -145,11 +144,11 @@ bun --no-env-file run build:server
 SERVER_TEST_DOCKER_IMAGE=debian:bookworm-slim bun --no-env-file run test:server:standalone
 ```
 
-The output is `dist/server/bun-linux-x64/`. The build uses the current Bun
-executable directly, avoiding canary cross-compilation downloads. It bundles
-the Loro helper and embeds its WASM without modifying installed dependencies.
-Unexpected Loro versions or resource layouts stop the build; after an upgrade,
-review the adapter and rerun both resource and executable regressions.
+The output is `dist/server/bun-linux-x64/`. The build uses the installed Bun
+executable and bundles the Loro helpers and WASM without modifying installed
+dependencies. Unexpected Loro versions or resource layouts stop the build.
+After an upgrade, review the adapter and rerun both resource and executable
+regressions.
 
 Extract a matching release into a new version directory, then start from that
 directory, where `./drizzle` must resolve:
