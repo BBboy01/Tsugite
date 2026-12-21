@@ -17,6 +17,7 @@ const result = await Bun.build({
   compile: {
     target: "bun-linux-x64",
     executablePath: process.execPath,
+    trim: true,
     outfile: join(output, "tsugite-server"),
     autoloadDotenv: false,
     autoloadBunfig: false,

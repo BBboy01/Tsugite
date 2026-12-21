@@ -7,4 +7,6 @@ ignorePatterns = [".ryugi/"]
 [lint.rules]
 "no-unused-vars" = "warn"
 "@typescript-eslint/no-explicit-any" = "off"
+"@typescript-eslint/no-floating-promises" = "error"
+"@typescript-eslint/no-misused-promises" = "error"
 "unicorn/prefer-add-event-listener" = "off"

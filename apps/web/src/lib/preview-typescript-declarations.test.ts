@@ -56,7 +56,7 @@ test("scans declarations when installed runtime is paused without waiting for pr
   const sink = target();
   const sync = new PreviewTypeScriptDeclarations(sink);
   const runtime = { readTypeScriptDeclarations: async () => declarations };
-  sync.onRuntimeState("installing", runtime);
+  await sync.onRuntimeState("installing", runtime);
   expect(sink.current().state).toBe("loading");
   await sync.onRuntimeState("paused", runtime);
   expect(sink.current()).toEqual({ state: "ready", files: declarations });
@@ -67,9 +67,9 @@ test("failed installation cancels old scans and marks types unavailable", async 
   const sync = new PreviewTypeScriptDeclarations(sink);
   const pending = Promise.withResolvers<IntelligenceFile[]>();
   const runtime = { readTypeScriptDeclarations: () => pending.promise };
-  sync.onRuntimeState("installing", runtime);
+  await sync.onRuntimeState("installing", runtime);
   const scan = sync.onRuntimeState("starting", runtime);
-  sync.onRuntimeState("installing", runtime);
+  await sync.onRuntimeState("installing", runtime);
   await sync.onRuntimeState("error", runtime, "install-failed");
   pending.resolve(declarations);
   await scan;

@@ -20,5 +20,11 @@ async function shutdown() {
   sqlite.close();
   process.exit(saved ? 0 : 1);
 }
-process.once("SIGINT", shutdown);
-process.once("SIGTERM", shutdown);
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.once(signal, () => {
+    void shutdown().catch((error) => {
+      console.error("Test server shutdown failed", error);
+      process.exit(1);
+    });
+  });
+}

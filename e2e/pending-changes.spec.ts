@@ -1,4 +1,5 @@
 import { expect, test, type WebSocketRoute } from "playwright/test";
+import { interruptConnection } from "./helpers/interrupt-connection";
 
 test("warns before leaving with unacknowledged edits and clears the warning after acknowledgement", async ({
   page,
@@ -67,21 +68,7 @@ test("protects offline edits until reconnect sends them to another room member",
         localStorage.setItem("iris.language", "en"),
       );
     }
-    let allowConnections = true;
-    let dropConnection: (() => void) | undefined;
-    await writerContext.routeWebSocket("**/ws/**", (socket) => {
-      if (!allowConnections) {
-        socket.close();
-        return;
-      }
-      const server = socket.connectToServer();
-      socket.onMessage((message) => server.send(message));
-      server.onMessage((message) => socket.send(message));
-      dropConnection = () => {
-        server.close();
-        socket.close();
-      };
-    });
+    const network = await interruptConnection(writerContext);
     const writer = await writerContext.newPage();
     const reader = await readerContext.newPage();
     const room = `/room/e2e-offline-${crypto.randomUUID()}`;
@@ -90,8 +77,7 @@ test("protects offline edits until reconnect sends them to another room member",
     const editor = writer.locator(".cm-content");
     await expect(editor).toBeVisible();
     await expect(reader.locator(".cm-content")).toBeVisible();
-    allowConnections = false;
-    dropConnection!();
+    await network.offline();
     await expect(writer.locator(".status-label")).toHaveText("reconnecting");
     await expect(writer.locator("[data-sync-pending='true']")).toHaveCount(0);
     await editor.click();
@@ -101,7 +87,7 @@ test("protects offline edits until reconnect sends them to another room member",
     await expect(reader.locator(".cm-content")).not.toContainText(
       "offline recovery marker",
     );
-    allowConnections = true;
+    network.online();
     await expect(reader.locator(".cm-content")).toContainText(
       "offline recovery marker",
     );

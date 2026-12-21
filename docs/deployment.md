@@ -131,9 +131,10 @@ Debian Bookworm; Alpine/musl, ARM and macOS executables are not supported. The
 existing source and container deployment methods remain available, including
 the source-based Alpine server image.
 
-The Linux AMD64 executable built with Bun 1.5.0 and Loro 1.21.2 measured
-164,805,136 bytes (about 157 MiB) before compression. It includes the Bun
-runtime and Loro resources. Keep the external `drizzle/` directory alongside it.
+The build uses Bun's experimental `compile.trim` option to remove CLI tools
+while keeping the runtime and Loro resources. With Bun 1.5.0 and Loro 1.21.2,
+the Linux AMD64 executable measured 92,446,160 bytes (about 88 MiB) before
+compression. Keep the external `drizzle/` directory alongside it.
 
 To build from a checkout, use Linux AMD64 and install the exact Bun npm build
 from `.bun-version`, then run:

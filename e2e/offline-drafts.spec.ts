@@ -1,31 +1,5 @@
-import { expect, test, type BrowserContext, type Page } from "playwright/test";
-
-async function interruptConnection(context: BrowserContext | Page) {
-  let online = true;
-  let disconnect: (() => void) | undefined;
-  await context.routeWebSocket("**/ws/**", (socket) => {
-    if (!online) {
-      socket.close();
-      return;
-    }
-    const server = socket.connectToServer();
-    socket.onMessage((message) => server.send(message));
-    server.onMessage((message) => socket.send(message));
-    disconnect = () => {
-      server.close();
-      socket.close();
-    };
-  });
-  return {
-    offline() {
-      online = false;
-      disconnect?.();
-    },
-    online() {
-      online = true;
-    },
-  };
-}
+import { expect, test, type Page } from "playwright/test";
+import { interruptConnection } from "./helpers/interrupt-connection";
 
 async function edit(page: Page, marker: string) {
   const editor = page.locator(".cm-content");
@@ -55,7 +29,7 @@ test("reopens offline edits only after consent and merges them with a collaborat
     await page.goto(room);
     await peer.goto(room);
     await expect(page.locator(".cm-content")).toBeVisible();
-    network.offline();
+    await network.offline();
     await edit(page, "offline writer");
     await peer.locator(".cm-content").click();
     await peer.keyboard.press("ControlOrMeta+Home");
@@ -111,7 +85,7 @@ test("discard does not publish the draft and another room cannot offer it", asyn
     const room = `/room/e2e-draft-discard-${crypto.randomUUID()}`;
     await page.goto(room);
     await expect(page.locator(".cm-content")).toBeVisible();
-    network.offline();
+    await network.offline();
     await edit(page, "discard marker");
     await page.close();
     network.online();
@@ -151,7 +125,7 @@ test("an active tab keeps exclusive ownership of its unsynced draft", async ({
     const room = `/room/e2e-draft-active-${crypto.randomUUID()}`;
     await page.goto(room);
     await expect(page.locator(".cm-content")).toBeVisible();
-    network.offline();
+    await network.offline();
     await edit(page, "active tab");
     const sibling = await context.newPage();
     await sibling.goto(room);
@@ -178,7 +152,7 @@ test("reload while offline can restore the saved editor contents without a room 
     const page = await context.newPage();
     await page.goto(`/room/e2e-draft-offline-${crypto.randomUUID()}`);
     await expect(page.locator(".cm-content")).toBeVisible();
-    network.offline();
+    await network.offline();
     await edit(page, "offline reload");
     page.once("dialog", (dialog) => dialog.accept());
     await page.reload();
@@ -209,7 +183,7 @@ test("failed recovery backup protects the source and allows retry without duplic
     const room = `/room/e2e-draft-retry-${crypto.randomUUID()}`;
     await page.goto(room);
     await expect(page.locator(".cm-content")).toBeVisible();
-    network.offline();
+    await network.offline();
     await edit(page, "retry backup marker");
     await page.close();
     const reopened = await context.newPage();
@@ -266,7 +240,7 @@ test("storage failure is visible and keeps the unload guard for unsynced edits",
     await page.goto(`/room/e2e-draft-unavailable-${crypto.randomUUID()}`);
     const editor = page.locator(".cm-content");
     await expect(editor).toBeVisible();
-    network.offline();
+    await network.offline();
     await editor.click();
     await editor.press("ControlOrMeta+End");
     await page.keyboard.insertText("\n// keep this tab open");
