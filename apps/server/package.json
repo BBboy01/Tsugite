@@ -7,7 +7,7 @@
     "@elysiajs/cors": "1.4.3",
     "@iris/shared": "workspace:*",
     "drizzle-orm": "1.0.0-rc.5-ab785fc",
-    "elysia": "1.4.32",
-    "loro-crdt": "1.19.1"
+    "elysia": "1.4.34",
+    "loro-crdt": "1.21.2"
   }
 }

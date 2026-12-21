@@ -7,6 +7,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "loro-crdt": "1.19.1"
+    "loro-crdt": "1.21.2"
   }
 }
