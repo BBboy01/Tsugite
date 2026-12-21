@@ -116,7 +116,14 @@ export const CommandPalette = memo(function CommandPalette({
     onThemePreview(
       selectedCommand?.scope === "theme" ? selectedCommand.id : settings.theme,
     );
-  }, [onThemePreview, open, selectedCommand?.id, settings.theme, submenu]);
+  }, [
+    onThemePreview,
+    open,
+    selectedCommand?.id,
+    selectedCommand?.scope,
+    settings.theme,
+    submenu,
+  ]);
 
   const returnToRoot = () => {
     if (submenu === "theme") onThemePreview(null);

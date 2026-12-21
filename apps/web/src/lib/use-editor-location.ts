@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import type { EditorView } from "@codemirror/view";
 import type { EditorLocation } from "./editor-navigation";
 
@@ -39,20 +39,23 @@ export function useEditorLocation({
   const requestRef = useRef({ requestedLocation, onLocationHandled });
   requestRef.current = { requestedLocation, onLocationHandled };
 
-  const applyPendingLocation = (view: EditorView): boolean => {
-    const pending = pendingLocationRef.current;
-    if (!pending || pending.path !== path) return false;
-    pendingLocationRef.current = null;
-    if (pending === requestRef.current.requestedLocation)
-      requestRef.current.onLocationHandled?.();
-    return applyLocation(view, pending);
-  };
+  const applyPendingLocation = useCallback(
+    (view: EditorView): boolean => {
+      const pending = pendingLocationRef.current;
+      if (!pending || pending.path !== path) return false;
+      pendingLocationRef.current = null;
+      if (pending === requestRef.current.requestedLocation)
+        requestRef.current.onLocationHandled?.();
+      return applyLocation(view, pending);
+    },
+    [path],
+  );
 
   useEffect(() => {
     if (!requestedLocation || requestedLocation.path !== path) return;
     pendingLocationRef.current = requestedLocation;
     if (viewRef.current) applyPendingLocation(viewRef.current);
-  }, [requestedLocation, path]);
+  }, [applyPendingLocation, path, requestedLocation, viewRef]);
 
   const navigateToLocation = (location: EditorLocation) => {
     onLocalInteraction();

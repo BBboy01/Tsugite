@@ -96,6 +96,7 @@ export const EditorPane = memo(function EditorPane({
   const vimBindingsRef = useRef<EditorVimBindings | null>(null);
   const vimStatusDetailsRef = useRef<VimStatusDetails | null>(null);
   const settingsRef = useRef(settings);
+  const fileTextRef = useRef(file.text);
   const remoteMembersRef = useRef(remoteMembers);
   const cursorChangeRef = useRef(onCursorChange);
   const localInteractionRef = useRef(onLocalInteraction);
@@ -137,6 +138,7 @@ export const EditorPane = memo(function EditorPane({
   followedSelectionRef.current = followedSelection;
   isFollowingRef.current = isFollowing;
   settingsRef.current = settings;
+  fileTextRef.current = file.text;
   remoteMembersRef.current = remoteMembers;
 
   useEffect(() => {
@@ -145,7 +147,9 @@ export const EditorPane = memo(function EditorPane({
     const language = getEditorLanguage(file.path, file.language);
     setTypeScriptEnvironment(null);
     const currentSettings = settingsRef.current;
-    const source = file.text.toString();
+    // Workspace snapshots can return a new Loro handle for the same file.
+    const text = fileTextRef.current;
+    const source = text.toString();
 
     const visualConfiguration = new EditorVisualConfiguration(
       language,
@@ -168,7 +172,7 @@ export const EditorPane = memo(function EditorPane({
           remotePresenceExtension(),
           deferredLoroUndoKeymap(undoManager),
           groupedLoroUndo(undoManager),
-          LoroExtensions(doc, undefined, undoManager, () => file.text),
+          LoroExtensions(doc, undefined, undoManager, () => text),
           EditorView.updateListener.of((update) => {
             if (update.selectionSet || update.docChanged) {
               setStatusDetails(editorStatusAt(update.view, file.path));
@@ -278,6 +282,9 @@ export const EditorPane = memo(function EditorPane({
     vimMode,
     undoManager,
     intelligence,
+    applyPendingLocation,
+    currentUserId,
+    onEditorFocusReady,
   ]);
 
   useEffect(() => {

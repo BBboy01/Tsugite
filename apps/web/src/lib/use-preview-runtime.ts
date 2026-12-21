@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PreviewOutput } from "./preview-runner";
 import { isStoragePartitioningErrorUrl } from "./webcontainer-errors";
@@ -6,7 +6,10 @@ import type { PreviewPaneProps } from "../components/preview-pane.types";
 import { getPreviewSourceLocation } from "./preview-error-model";
 import { usePreviewStandalone } from "./use-preview-standalone";
 import { usePreviewWebContainer } from "./use-preview-webcontainer";
-import { PreviewContentChanges } from "./preview-content-changes";
+import {
+  PreviewContentChanges,
+  type PendingPreviewChange,
+} from "./preview-content-changes";
 
 export function usePreviewRuntime({
   file,
@@ -21,12 +24,8 @@ export function usePreviewRuntime({
   const [runKey, setRunKey] = useState(0);
   const [contentRevision, setContentRevision] = useState(0);
   const contentChangesRef = useRef(new PreviewContentChanges());
-  const contentChanges = useMemo(
-    () => contentChangesRef.current.pending(),
-    [contentRevision],
-  );
   const acknowledgeContentChanges = useCallback(
-    (changes: typeof contentChanges) =>
+    (changes: PendingPreviewChange[]) =>
       contentChangesRef.current.acknowledge(changes),
     [],
   );
@@ -50,7 +49,6 @@ export function usePreviewRuntime({
     folders,
     settings,
     contentRevision,
-    contentChanges,
     acknowledgeContentChanges,
     getPendingContentChanges,
     runKey,
@@ -59,6 +57,7 @@ export function usePreviewRuntime({
     declarations,
   });
   const outputs = hasRuntime ? webcontainer.outputs : standalone.outputs;
+  const addOutput = hasRuntime ? webcontainer.addOutput : standalone.addOutput;
   const previewUrl = hasRuntime ? webcontainer.previewUrl : undefined;
   const previewLoaded = hasRuntime && webcontainer.previewLoaded;
   const previewBuildError = hasRuntime
@@ -88,12 +87,11 @@ export function usePreviewRuntime({
         !isPreviewOutput(event.data)
       )
         return;
-      if (hasRuntime) webcontainer.addOutput(event.data);
-      else standalone.addOutput(event.data);
+      addOutput(event.data);
     };
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [hasRuntime, standalone.addOutput, webcontainer.addOutput]);
+  }, [addOutput]);
 
   useEffect(
     () => () => {

@@ -65,7 +65,7 @@ export function EditorContextMenu({
   const beforeRightClick = useRef<EditorSelection | null>(null);
   const keepPeekFocus = useRef(false);
   const mounted = useRef(true);
-  const requests = useRef(new LatestIntelligenceRequest());
+  const [requests] = useState(() => new LatestIntelligenceRequest());
   const current = useRef({ files, path, intelligence });
   current.current = { files, path, intelligence };
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -73,9 +73,9 @@ export function EditorContextMenu({
     mounted.current = true;
     return () => {
       mounted.current = false;
-      requests.current.invalidate();
+      requests.invalidate();
     };
-  }, []);
+  }, [requests]);
 
   const restoreFocus = () => viewRef.current?.focus();
   const closePeek = () => {
@@ -119,7 +119,7 @@ export function EditorContextMenu({
       return;
     }
     onLocalInteraction();
-    const isCurrent = requests.current.begin();
+    const isCurrent = requests.begin();
     const doc = view.state.doc;
     const workspaceVersion = intelligence.workspaceVersion;
     const valid = () =>

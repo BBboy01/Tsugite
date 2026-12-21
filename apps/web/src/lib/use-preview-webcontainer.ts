@@ -16,7 +16,6 @@ export function usePreviewWebContainer({
   folders,
   settings,
   contentRevision,
-  contentChanges,
   acknowledgeContentChanges,
   getPendingContentChanges,
   runKey,
@@ -30,7 +29,6 @@ export function usePreviewWebContainer({
   folders: string[];
   settings: ProjectSettings;
   contentRevision: number;
-  contentChanges: PendingPreviewChange[];
   acknowledgeContentChanges: (changes: PendingPreviewChange[]) => void;
   getPendingContentChanges: () => PendingPreviewChange[];
   runKey: number;
@@ -77,7 +75,6 @@ export function usePreviewWebContainer({
     files,
     folders,
     contentRevision,
-    contentChanges,
     runKey,
     acknowledgeContentChanges,
     getPendingContentChanges,

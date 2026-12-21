@@ -78,7 +78,7 @@ export function usePierreFileTreeDom({
     };
     wrapper.addEventListener("contextmenu", openRootMenu, true);
     return () => wrapper.removeEventListener("contextmenu", openRootMenu, true);
-  }, [model]);
+  }, [model, onRootContext, wrapperRef]);
 
   useEffect(() => {
     const observedRoots = new WeakSet<ShadowRoot>();
@@ -142,7 +142,7 @@ export function usePierreFileTreeDom({
       for (const root of renameRoots)
         root.removeEventListener("blur", onBlur, true);
     };
-  }, [label, model, t]);
+  }, [commitDraftEdit, commitPathRename, drafts, label, model, t, wrapperRef]);
 
   useEffect(() => {
     const eventTarget = wrapperRef.current;
@@ -260,7 +260,7 @@ export function usePierreFileTreeDom({
       eventTarget.removeEventListener("dragstart", clearPendingSearch, true);
       eventTarget.removeEventListener("click", onClick, true);
     };
-  }, [callbacks, model]);
+  }, [callbacks, commitDraftEdit, commitPathRename, drafts, model, wrapperRef]);
 
   const finishActiveEdit = () => {
     const container = model.getFileTreeContainer();

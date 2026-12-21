@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { readSettings, readWorkspaceSnapshot } from "@iris/shared";
 
@@ -14,8 +14,10 @@ export function useRoomSession(roomId: string) {
       }),
   );
   const { client, typeScript } = session;
-  const [workspaceRevision, setWorkspaceRevision] = useState(0);
-  const [settingsRevision, setSettingsRevision] = useState(0);
+  const [{ files, folders }, setWorkspace] = useState(() =>
+    readWorkspaceSnapshot(client.doc),
+  );
+  const [settings, setSettings] = useState(() => readSettings(client.doc));
   const status = useSyncExternalStore(
     client.subscribeStatus,
     client.getStatusSnapshot,
@@ -60,20 +62,12 @@ export function useRoomSession(roomId: string) {
   useEffect(
     () =>
       session.mount((changes) => {
-        if (changes.workspace) setWorkspaceRevision((value) => value + 1);
-        if (changes.settings) setSettingsRevision((value) => value + 1);
+        if (changes.workspace) setWorkspace(readWorkspaceSnapshot(client.doc));
+        if (changes.settings) setSettings(readSettings(client.doc));
       }),
-    [session],
+    [client, session],
   );
 
-  const { files, folders } = useMemo(
-    () => readWorkspaceSnapshot(client.doc),
-    [client, workspaceRevision],
-  );
-  const settings = useMemo(
-    () => readSettings(client.doc),
-    [client, settingsRevision],
-  );
   return {
     client,
     typeScript,

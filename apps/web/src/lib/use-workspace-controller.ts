@@ -51,35 +51,35 @@ export function useWorkspaceController(roomId: string) {
   const setFollowingUserId = useCallback(
     (userId: string | null) =>
       dispatchWorkspace({ type: "set-following", userId }),
-    [],
+    [dispatchWorkspace],
   );
   const setMobilePanel = useCallback(
     (panel: MobileWorkspacePanel | null) =>
       dispatchWorkspace({ type: "set-mobile-panel-value", panel }),
-    [],
+    [dispatchWorkspace],
   );
   const setFileSearchOpen = useCallback(
     (open: boolean) =>
       dispatchWorkspace({ type: "set-file-search-open", open }),
-    [],
+    [dispatchWorkspace],
   );
   const setCommandPaletteOpen = useCallback(
     (open: boolean) =>
       dispatchWorkspace({ type: "set-command-palette-open", open }),
-    [],
+    [dispatchWorkspace],
   );
   const togglePreviewConsole = useCallback(
     () => dispatchWorkspace({ type: "toggle-preview-console" }),
-    [],
+    [dispatchWorkspace],
   );
   const setPreviewConsoleOpen = useCallback(
     (open: boolean) =>
       dispatchWorkspace({ type: "set-preview-console-open", open }),
-    [],
+    [dispatchWorkspace],
   );
   const setSettingsOpen = useCallback(
     (open: boolean) => dispatchWorkspace({ type: "set-settings-open", open }),
-    [],
+    [dispatchWorkspace],
   );
   const presenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearPresenceTimer = useCallback(() => {

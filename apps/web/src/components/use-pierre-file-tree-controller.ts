@@ -1,5 +1,12 @@
 import { useFileTree } from "@pierre/trees/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ProjectFile, ProjectSettings } from "@iris/shared";
 import type { ContextMenuOpenContext } from "@pierre/trees";
 import { useTranslation } from "react-i18next";
@@ -65,7 +72,6 @@ export function usePierreFileTreeController({
   const pathsRef = useRef(paths);
   const pathsSignature = paths.join("\0");
   const pathsSignatureRef = useRef(pathsSignature);
-  const foldersSignature = folders.join("\0");
   const lastTreeSelectionPathRef = useRef<string | null>(null);
   const startingRenameRef = useRef(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -212,7 +218,7 @@ export function usePierreFileTreeController({
       pathsSignatureRef.current = pathsSignature;
     }
     pathsRef.current = paths;
-  }, [foldersSignature, model, pathsSignature]);
+  }, [model, paths, pathsSignature]);
 
   useEffect(() => {
     for (const path of folderAncestors(selectedPath)) {
@@ -235,38 +241,47 @@ export function usePierreFileTreeController({
     if (selectedPath) model.getItem(selectedPath)?.select();
   }, [model, pathsSignature, selectedPath]);
 
-  const commitDraftEdit = (value: string | null, sourcePath: string) => {
-    const edit = resolvePierreDraftEdit(drafts.current, sourcePath, value);
-    if (!edit) return false;
-    const { kind, destinationPath, draftKey } = edit;
-    const error =
-      kind === "file"
-        ? callbacks.current.onCreateFile(null, destinationPath)
-        : callbacks.current.onCreateFolder(null, destinationPath);
-    if (error) {
-      setActionError(error);
-      return false;
-    }
-    drafts.current.delete(draftKey);
-    model.remove(draftKey, kind === "folder" ? { recursive: true } : undefined);
-    return true;
-  };
+  const commitDraftEdit = useCallback(
+    (value: string | null, sourcePath: string) => {
+      const edit = resolvePierreDraftEdit(drafts.current, sourcePath, value);
+      if (!edit) return false;
+      const { kind, destinationPath, draftKey } = edit;
+      const error =
+        kind === "file"
+          ? callbacks.current.onCreateFile(null, destinationPath)
+          : callbacks.current.onCreateFolder(null, destinationPath);
+      if (error) {
+        setActionError(error);
+        return false;
+      }
+      drafts.current.delete(draftKey);
+      model.remove(
+        draftKey,
+        kind === "folder" ? { recursive: true } : undefined,
+      );
+      return true;
+    },
+    [model],
+  );
 
-  const commitPathRename = (value: string, sourcePath: string) => {
-    const source = sourcePath.replace(/\/$/, "");
-    const target = getPierreTarget(sourcePath, callbacks.current.files);
-    const destination = value.trim();
-    if (!target || source === destination) return;
-    const error = callbacks.current.onRename(target, destination);
-    if (error) {
-      setActionError(error);
-      return;
-    }
-    model.remove(
-      sourcePath,
-      target.type === "folder" ? { recursive: true } : undefined,
-    );
-  };
+  const commitPathRename = useCallback(
+    (value: string, sourcePath: string) => {
+      const source = sourcePath.replace(/\/$/, "");
+      const target = getPierreTarget(sourcePath, callbacks.current.files);
+      const destination = value.trim();
+      if (!target || source === destination) return;
+      const error = callbacks.current.onRename(target, destination);
+      if (error) {
+        setActionError(error);
+        return;
+      }
+      model.remove(
+        sourcePath,
+        target.type === "folder" ? { recursive: true } : undefined,
+      );
+    },
+    [model],
+  );
 
   const { finishActiveEdit } = usePierreFileTreeDom({
     wrapperRef,
