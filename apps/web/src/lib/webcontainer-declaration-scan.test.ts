@@ -2,7 +2,9 @@ import { expect, test } from "bun:test";
 import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { DECLARATION_SCAN_LIMITS } from "./declaration-scan-limits";
 import {
+  createDeclarationScanScript,
   DECLARATION_SCAN_SCRIPT,
   scanWebContainerDeclarations,
 } from "./webcontainer-declaration-scan";
@@ -26,12 +28,16 @@ async function fixture(
   }
 }
 
-async function scan(root: string, sources?: { path: string; text: string }[]) {
+async function scan(
+  root: string,
+  sources?: { path: string; text: string }[],
+  script = DECLARATION_SCAN_SCRIPT,
+) {
   const child = Bun.spawn(
     [
       "node",
       "-e",
-      DECLARATION_SCAN_SCRIPT,
+      script,
       ...(sources
         ? [Buffer.from(JSON.stringify(sources)).toString("base64")]
         : []),
@@ -430,40 +436,30 @@ test("rejects dangling package escapes and aliases to non-declaration or environ
 });
 
 test("bounds file count, directory entries, aggregate bytes, and JSON escaping", async () => {
-  for (const files of [
-    Object.fromEntries(
-      Array.from({ length: 1025 }, (_, index) => [
-        `node_modules/pkg/${index}.d.ts`,
-        "",
-      ]),
-    ),
-    Object.fromEntries(
-      Array.from({ length: 8193 }, (_, index) => [
-        `node_modules/pkg/${index}.js`,
-        "",
-      ]),
-    ),
-    Object.fromEntries(
-      Array.from({ length: 9 }, (_, index) => [
-        `node_modules/pkg/${index}.d.ts`,
-        "x".repeat(1024 * 1024),
-      ]),
-    ),
-    Object.fromEntries(
-      Array.from({ length: 7 }, (_, index) => [
-        `node_modules/pkg/${index}.d.ts`,
-        "\u0001".repeat(1024 * 1024),
-      ]),
-    ),
-  ]) {
-    await fixture(
-      { "package.json": '{"dependencies":{"pkg":"1"}}', ...files },
-      async (root) => {
-        await expect(scan(root)).rejects.toThrow("limit");
-      },
-    );
-  }
-}, 10000);
+  await fixture(
+    {
+      "package.json": '{"dependencies":{"pkg":"1"}}',
+      "node_modules/pkg/a.d.ts": "x".repeat(128),
+      "node_modules/pkg/b.d.ts": "\u0001".repeat(128),
+      "node_modules/pkg/ignored.js": "",
+    },
+    async (root) => {
+      expect(await scan(root)).toHaveLength(3);
+      for (const [limits, reason] of [
+        [{ files: 2 }, "file limit"],
+        [{ entries: 2 }, "entry limit"],
+        [{ totalBytes: 200 }, "workspace limit"],
+        [{ outputBytes: 512 }, "output limit"],
+      ] as const) {
+        const script = createDeclarationScanScript({
+          ...DECLARATION_SCAN_LIMITS,
+          ...limits,
+        });
+        await expect(scan(root, undefined, script)).rejects.toThrow(reason);
+      }
+    },
+  );
+});
 
 test("resolves pnpm physical symlinks while retaining virtual package and dependency paths", async () => {
   await fixture(
