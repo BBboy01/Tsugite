@@ -12,9 +12,21 @@ import {
 const gluePath = import.meta.resolve("loro-crdt/nodejs/loro_wasm.js");
 const glue = await Bun.file(new URL(gluePath)).text();
 
-test("rejects changed Loro dynamic helper and WASM loading rather than emitting broken resources", () => {
+test("rewrites all five Loro helpers as static imports for the standalone build", () => {
+  const source = adaptLoroSource(glue);
+  expect(source).not.toContain("require(String.raw`");
+  expect(source.match(/require\("\.\/snippets\/[^"]+"\)/g)).toHaveLength(5);
+});
+
+test("rejects unexpected Loro helper or WASM loading", () => {
   expect(() =>
     adaptLoroSource(glue.replace("require(String.raw`", "require(`")),
+  ).toThrow("Loro");
+  expect(() =>
+    adaptLoroSource(glue.replace("inline4.js", "inline0.js")),
+  ).toThrow("Loro");
+  expect(() =>
+    adaptLoroSource(glue + "require(String.raw`./unexpected.js`)"),
   ).toThrow("Loro");
   expect(() =>
     adaptLoroSource(glue.replace("loro_wasm_bg.wasm", "renamed.wasm")),

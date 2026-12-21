@@ -1,21 +1,30 @@
 import type { BunPlugin } from "bun";
 import { dirname, join } from "node:path";
 
-const helper = "./snippets/loro-wasm-4a7c6dd15e785db1/inline0.js";
-const dynamicHelper = "require(String.raw`" + helper + "`)";
+const helpers = [0, 1, 2, 3, 4].map(
+  (index) => `./snippets/loro-wasm-ef3e2cca073a29c9/inline${index}.js`,
+);
 const wasmPath =
   "const path = require('path').join(__dirname, 'loro_wasm_bg.wasm');";
 
 export function adaptLoroSource(source: string) {
-  for (const expected of [dynamicHelper, wasmPath]) {
-    if (source.split(expected).length !== 2)
-      throw new Error(
-        "Unexpected Loro Node resource layout; review the standalone adapter before building",
-      );
+  for (const helper of helpers) {
+    const dynamicHelper = "require(String.raw`" + helper + "`)";
+    if (!source.includes(dynamicHelper))
+      throw new Error(`Missing Loro helper import: ${helper}`);
+    source = source.replace(
+      dynamicHelper,
+      `require(${JSON.stringify(helper)})`,
+    );
   }
-  return `import embeddedWasm from "./loro_wasm_bg.wasm" with { type: "file" };\n${source
-    .replace(dynamicHelper, `require(${JSON.stringify(helper)})`)
-    .replace(wasmPath, "const path = embeddedWasm;")}`;
+  if (
+    source.includes("require(String.raw`") ||
+    source.split(wasmPath).length !== 2
+  )
+    throw new Error(
+      "Unexpected Loro Node resource layout; review the standalone adapter before building",
+    );
+  return `import embeddedWasm from "./loro_wasm_bg.wasm" with { type: "file" };\n${source.replace(wasmPath, "const path = embeddedWasm;")}`;
 }
 
 export async function createLoroStandalonePlugin(): Promise<BunPlugin> {
@@ -25,12 +34,14 @@ export async function createLoroStandalonePlugin(): Promise<BunPlugin> {
   );
   const directory = dirname(entry);
   const metadata = await Bun.file(join(directory, "../package.json")).json();
-  if (metadata.version !== "1.18.0")
+  if (metadata.version !== "1.21.2")
     throw new Error(
       `Loro ${metadata.version} has not been validated for standalone builds`,
     );
-  if (!(await Bun.file(join(directory, helper)).exists()))
-    throw new Error("Loro standalone helper is missing");
+  for (const helper of helpers) {
+    if (!(await Bun.file(join(directory, helper)).exists()))
+      throw new Error(`Loro standalone helper is missing: ${helper}`);
+  }
   const wasm = await Bun.file(
     join(directory, "loro_wasm_bg.wasm"),
   ).arrayBuffer();
