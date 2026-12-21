@@ -158,7 +158,7 @@ test("sends the existing cursor to a collaborator who joins later", async ({
   await expect(firstPage.locator(".cm-editor")).toBeVisible({
     timeout: 15_000,
   });
-  await firstPage.locator(".cm-content").click({ position: { x: 28, y: 12 } });
+  await firstPage.locator(".cm-content .cm-line").first().click();
 
   const secondPage = await secondContext.newPage();
   await secondPage.goto("/room/e2e-presence-late", {
