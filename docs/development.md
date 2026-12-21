@@ -141,9 +141,9 @@ Repository-wide scripts are available for an explicitly full verification run an
 
 | Command                | Purpose                                      |
 | ---------------------- | -------------------------------------------- |
-| `bun run test`         | Run Bun unit and integration tests           |
-| `bun run lint`         | Run built-in Bun lint and type checks        |
-| `bun run typecheck`    | Run built-in Bun TypeScript checks           |
+| `bun run test`         | Run Bun tests with four worker processes     |
+| `bun run lint`         | Run Bun lint and a full project type check   |
+| `bun run typecheck`    | Run an incremental project type check        |
 | `bun run format:check` | Check all supported, non-ignored files       |
 | `bun run knip`         | Find unused files, exports, and dependencies |
 | `bun run test:e2e`     | Run the UI project, then WebContainer tests  |
@@ -154,9 +154,9 @@ CI also runs `bun run build` and checks migrations against a fresh database. The
 
 Formatting uses Bun defaults without a compatibility configuration. [bunfig.toml](../bunfig.toml) excludes local agent artifacts and generated, shipped database migrations from formatting. Bun embeds the project type checker, so no standalone development compiler is required. Keep `typescript-legacy`: browser language services and their standard-library assets import it at runtime.
 
-Lint uses Bun's recommended defaults with the explicit overrides in [bunfig.toml](../bunfig.toml). Rule and diagnostic parity with the previous linter is not an acceptance gate. Broad correctness/suspicious categories are not enabled: in this build they also enable additional React compiler, accessibility, and type-aware rules that the previous configuration did not run. Type-aware rules and third-party plugins are not enabled. The default React dependency checks currently report existing warnings; review them separately from this migration. Re-run `bun lint --no-script --doctor` and the repository checks on every Bun version update, review newly supported or changed rules, and switch to a stable build once native lint ships there.
+Local `bun run typecheck` and pre-commit use `bun check -i` to reuse `tsconfig.bun-check.tsbuildinfo` between runs. CI and releases run `bun run lint`, which checks the entire project without the incremental cache.
 
-The current doctor report enables 96 rules: ESLint, TypeScript, Bun tests, React, and React Hooks. The previous plugin configuration's category-based OXC and Unicorn coverage is not carried over; for example, consistent function scoping and postMessage target-origin checks are no longer enabled. Their obsolete suppressions were removed. Reassess these gaps on the next Bun upgrade rather than treating the migration as rule-for-rule parity.
+Lint uses Bun's recommended defaults with the explicit overrides in [bunfig.toml](../bunfig.toml). The type-aware rules `no-floating-promises` and `no-misused-promises` catch unhandled promises and async callbacks passed to synchronous APIs. Review the enabled rules with `bun lint --no-script --doctor` when upgrading Bun.
 
 ## Runtime boundaries
 

@@ -8,6 +8,7 @@ playwright-report/
 test-results/
 release-artifacts/
 *.log
+*.tsbuildinfo
 data/
 *.sqlite
 *.sqlite-shm

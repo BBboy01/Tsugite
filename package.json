@@ -21,15 +21,15 @@
     "build:server": "bun --no-env-file scripts/build-server.ts",
     "test:server:standalone": "bun --no-env-file test scripts/server-standalone.test.ts",
     "preview": "vite preview --config vite.config.ts",
-    "test": "bun test apps packages",
+    "test": "bun --no-env-file test --parallel=4 apps packages",
     "test:e2e": "playwright test",
     "knip": "knip",
     "commitlint": "commitlint",
     "prepare": "simple-git-hooks",
-    "typecheck": "bun --no-env-file check",
+    "typecheck": "bun --no-env-file check -i",
     "format": "bun --no-env-file fmt",
     "format:check": "bun --no-env-file fmt --check",
-    "lint": "bun --no-env-file lint --no-script && bun --no-env-file run typecheck"
+    "lint": "bun --no-env-file lint --no-script && bun --no-env-file check"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

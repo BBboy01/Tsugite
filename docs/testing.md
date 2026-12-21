@@ -18,6 +18,8 @@ Run commands from the repository root with locked dependencies installed. A pass
 
 Use [focused static checks](development.md#verification) while iterating. Bug fixes should have a regression that fails before the fix and passes after it. Report unavailable capabilities, skipped tests, pending CI, and controlled dependencies as such.
 
+`bun run test` runs unit and integration test files under `apps/` and `packages/` across four Bun processes. Use `bun run test --coverage --coverage-reporter=lcov` to reproduce CI coverage or `bun --no-env-file test apps packages` to diagnose a failure serially. Playwright and the standalone server suite run separately.
+
 ## Documentation checks
 
 The root formatting scripts and [staged-file patterns](../lint-staged.config.mjs) include Markdown. While iterating, pass only changed documents explicitly:
@@ -103,7 +105,7 @@ SERVER_TEST_DOCKER_IMAGE=debian:bookworm-slim bun --no-env-file run test:server:
 ```
 
 The resource test compiles the installed Loro implementation and exercises its
-helper and WASM with an empty executable search path. It also rejects changes
+helpers and WASM with an empty executable search path. It also rejects changes
 to the expected dependency glue. The standalone suite copies only the executable
 and its packaged `drizzle/` into disposable directories. With the Docker setting,
 it starts Linux AMD64 Debian containers containing no Bun installation, source
